@@ -1,112 +1,281 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NovaTech | Tu Tienda de Tecnología</title>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-    <!-- Barra superior de progreso (Evento Scroll) -->
-    <div id="barra-progreso"></div>
+// 1. VALORES, TIPOS, OPERADORES Y MAPAS
+let segundosRestantes = 300;
+let categoriaActual = "Todos";
 
-    <!-- Barra de anuncio con Temporizador -->
-    <div class="top-banner">
-        <span>⚡ ¡OFERTA RELÁMPAGO! Envío con descuento por tiempo limitado:</span>
-        <strong id="tiempo" class="badge-tiempo">05:00</strong>
-    </div>
+const mapaDescuentos = new Map([
+    ["Fisico", 0.05],
+    ["Digital", 0.15]
+]);
 
-    <!-- Navegación Principal -->
-    <header class="navbar">
-        <div class="nav-contenedor">
-            <a href="#" class="logo">Nova<span>Tech</span> 🚀</a>
+// 2. CLASES, ENCAPSULAMIENTO, PROTOTIPOS Y POLIMORFISMO
+class Producto {
+    #precioBase;
 
-            <!-- Buscador (Eventos Focus, Blur y Keyup) -->
-            <div class="buscador-contenedor">
-                <span class="icono-buscar">🔍</span>
-                <input type="text" id="buscador" placeholder="Buscar laptops, cursos, accesorios...">
-                <div id="ayuda-buscador" class="tooltip-ayuda oculto">
-                    💡 Escribe el nombre de un producto para filtrar al instante
+    constructor(id, nombre, precio, tipo, icono, colorFondo, etiquetaBanner) {
+        this.id = id;
+        this.nombre = nombre;
+        this.#precioBase = precio;
+        this.tipo = tipo;
+        this.icono = icono;
+        this.colorFondo = colorFondo;
+        this.etiquetaBanner = etiquetaBanner;
+    }
+
+    get precio() {
+        return this.#precioBase;
+    }
+
+    calcularPrecioFinal() {
+        return this.#precioBase;
+    }
+
+    obtenerSubdetalle() {
+        return "Producto estándar";
+    }
+}
+
+class ProductoFisico extends Producto {
+    constructor(id, nombre, precio, costoEnvio, icono, colorFondo, etiquetaBanner) {
+        super(id, nombre, precio, "Fisico", icono, colorFondo, etiquetaBanner);
+        this.costoEnvio = costoEnvio;
+    }
+
+    calcularPrecioFinal() {
+        return this.precio + this.costoEnvio;
+    }
+
+    obtenerSubdetalle() {
+        return `Incluye $${this.costoEnvio} de envío seguro`;
+    }
+}
+
+class ProductoDigital extends Producto {
+    constructor(id, nombre, precio, icono, colorFondo, etiquetaBanner) {
+        super(id, nombre, precio, "Digital", icono, colorFondo, etiquetaBanner);
+    }
+
+    calcularPrecioFinal() {
+        const desc = mapaDescuentos.get(this.tipo) || 0;
+        return this.precio * (1 - desc);
+    }
+
+    obtenerSubdetalle() {
+        return "Entrega inmediata + 15% DCTO aplicado";
+    }
+}
+
+Producto.prototype.obtenerEtiqueta = function() {
+    return this.tipo === "Fisico" ? "📦 Envío Físico" : "⚡ Descarga Digital";
+};
+
+// 3. ARRAYS Y OBJETOS
+const catalogoProductos = [
+    new ProductoFisico(1, "Laptop Gamer Pro 16", 1200, 25, "💻", "linear-gradient(135deg, #1e1b4b, #4f46e5)", "HARDWARE PRO"),
+    new ProductoDigital(2, "Suite Antivirus Total 2026", 50, "🛡️", "linear-gradient(135deg, #064e3b, #10b981)", "SEGURIDAD DIGITAL"),
+    new ProductoFisico(3, "Teclado Mecanico RGB", 85, 10, "⌨️", "linear-gradient(135deg, #311042, #9333ea)", "PERIFERICOS"),
+    new ProductoDigital(4, "Curso FullStack JavaScript", 60, "🎓", "linear-gradient(135deg, #1e3a8a, #0284c7)", "FORMACION ONLINE"),
+    new ProductoFisico(5, "Audifonos Noise Cancelling", 150, 15, "🎧", "linear-gradient(135deg, #0f172a, #334155)", "AUDIO PREMIUM"),
+    new ProductoDigital(6, "Plantillas UI/UX Premium", 35, "🎨", "linear-gradient(135deg, #701a75, #db2777)", "DISENO WEB")
+];
+
+let carrito = [];
+
+// 4. FUNCIONES (Recursiva, Creciente y Flecha)
+function calcularDescuentoRecursivo(cantidadItems) {
+    if (cantidadItems <= 1) return 0;
+    return 5 + calcularDescuentoRecursivo(cantidadItems - 1);
+}
+
+const generarIdTransaccion = (() => {
+    let contador = 1000;
+    return () => ++contador;
+})();
+
+const buscarProductoPorId = (id) => catalogoProductos.find(prod => prod.id === id);
+
+// 5. ESTRUCTURAS DE CONTROL Y MANIPULACIÓN DEL DOM
+const contenedorCatalogo = document.getElementById("catalogo");
+const inputBuscador = document.getElementById("buscador");
+
+function filtrarYRenderizar() {
+    const texto = inputBuscador.value.toLowerCase();
+    
+    const filtrados = catalogoProductos.filter(prod => {
+        const coincideTexto = prod.nombre.toLowerCase().includes(texto);
+        const coincideCategoria = categoriaActual === "Todos" || prod.tipo === categoriaActual;
+        return coincideTexto && coincideCategoria;
+    });
+
+    renderizarCatalogo(filtrados);
+}
+
+function renderizarCatalogo(lista) {
+    contenedorCatalogo.innerHTML = "";
+    
+    if (lista.length === 0) {
+        contenedorCatalogo.innerHTML = "<p>No se encontraron productos con esos filtros.</p>";
+        return;
+    }
+
+    for (const prod of lista) {
+        const card = document.createElement("article");
+        card.className = "tarjeta";
+        card.innerHTML = `
+            <div class="tarjeta-banner" style="background: ${prod.colorFondo};">
+                <span class="banner-icono">${prod.icono}</span>
+                <span class="banner-sub">${prod.etiquetaBanner}</span>
+            </div>
+            <div class="tarjeta-body">
+                <div>
+                    <span class="etiqueta">${prod.obtenerEtiqueta()}</span>
+                    <h3>${prod.nombre}</h3>
+                    <p class="detalle-extra">${prod.obtenerSubdetalle()}</p>
+                </div>
+                <div>
+                    <p class="precio">$${prod.calcularPrecioFinal().toFixed(2)}</p>
+                    <button class="btn-agregar" onclick="agregarAlCarrito(${prod.id})">
+                        + Agregar al carrito
+                    </button>
                 </div>
             </div>
+        `;
+        contenedorCatalogo.appendChild(card);
+    }
+}
 
-            <button id="btn-ver-carrito" class="btn-carrito">
-                <span>🛒 Carrito</span>
-                <span id="contador-carrito" class="badge-contador">0</span>
-            </button>
-        </div>
-    </header>
+function agregarAlCarrito(id) {
+    const producto = buscarProductoPorId(id);
+    const itemExistente = carrito.find(item => item.producto.id === id);
 
-    <!-- Sección Hero -->
-    <section class="hero">
-        <div class="hero-contenido">
-            <span class="hero-tag">Nueva Colección 2026</span>
-            <h1>Equipa tu mundo digital al mejor precio</h1>
-            <p>Encuentra hardware de alto rendimiento y software especializado con descuentos automáticos por volumen.</p>
-            <a href="#catalogo-seccion" class="btn-primario">Explorar Catálogo ↓</a>
-        </div>
-    </section>
+    if (itemExistente) {
+        itemExistente.cantidad++;
+    } else {
+        carrito.push({ producto, cantidad: 1, transaccion: generarIdTransaccion() });
+    }
+    actualizarCarritoUI();
+}
 
-    <!-- Sección Principal de Productos -->
-    <main id="catalogo-seccion" class="contenedor-principal">
-        <div class="seccion-header-flex">
+function actualizarCarritoUI() {
+    const listaUI = document.getElementById("lista-carrito");
+    const contadorUI = document.getElementById("contador-carrito");
+    listaUI.innerHTML = "";
+
+    let subtotal = 0;
+    let totalItems = 0;
+
+    let i = 0;
+    while (i < carrito.length) {
+        const item = carrito[i];
+        const costoItem = item.producto.calcularPrecioFinal() * item.cantidad;
+        subtotal += costoItem;
+        totalItems += item.cantidad;
+
+        const li = document.createElement("li");
+        li.innerHTML = `
             <div>
-                <h2>Nuestros Productos Destacados</h2>
-                <p class="subtitulo">Los productos digitales tienen 15% de descuento directo aplicado.</p>
+                <strong>${item.producto.icono} ${item.producto.nombre}</strong>
+                <br><small>Cant: ${item.cantidad} • Orden #${item.transaccion}</small>
             </div>
+            <strong>$${costoItem.toFixed(2)}</strong>
+        `;
+        listaUI.appendChild(li);
+        i++;
+    }
 
-            <!-- Botones de Filtro por Categoría -->
-            <div class="filtros-categoria" id="filtros-categoria">
-                <button class="btn-filtro activo" data-categoria="Todos">Todos</button>
-                <button class="btn-filtro" data-categoria="Fisico">📦 Físicos</button>
-                <button class="btn-filtro" data-categoria="Digital">⚡ Digitales</button>
-            </div>
-        </div>
+    const descuento = calcularDescuentoRecursivo(totalItems);
+    const total = Math.max(0, subtotal - descuento);
 
-        <!-- Grid donde JS inyecta las tarjetas -->
-        <section id="catalogo" class="grid-productos"></section>
-    </main>
+    contadorUI.textContent = totalItems;
+    document.getElementById("subtotal").textContent = subtotal.toFixed(2);
+    document.getElementById("descuento").textContent = descuento.toFixed(2);
+    document.getElementById("total").textContent = total.toFixed(2);
+}
 
-    <!-- Pie de Página -->
-    <footer class="footer">
-        <p>© 2026 NovaTech Store — Proyecto Académico de Desarrollo Web con JavaScript</p>
-    </footer>
+// 6. EVENTOS (Carga, Foco, Teclado, Scroll, Temporizador y Propagación)
+document.addEventListener("DOMContentLoaded", () => {
+    renderizarCatalogo(catalogoProductos);
+});
+// Ejecución inmediata de respaldo
+renderizarCatalogo(catalogoProductos);
 
-    <!-- Panel Lateral del Carrito (Propagación de Eventos) -->
-    <aside id="panel-carrito" class="carrito-overlay carrito-oculto">
-        <div class="carrito-drawer" id="caja-carrito">
-            <div class="carrito-header">
-                <h2>Tu Carrito de Compras</h2>
-                <button id="btn-cerrar-carrito" class="btn-cerrar" title="Cerrar">✕</button>
-            </div>
+document.getElementById("filtros-categoria").addEventListener("click", (e) => {
+    if (e.target.classList.contains("btn-filtro")) {
+        document.querySelectorAll(".btn-filtro").forEach(btn => btn.classList.remove("activo"));
+        e.target.classList.add("activo");
+        categoriaActual = e.target.dataset.categoria;
+        filtrarYRenderizar();
+    }
+});
 
-            <ul id="lista-carrito" class="lista-items"></ul>
+const ayudaBuscador = document.getElementById("ayuda-buscador");
 
-            <div class="carrito-footer">
-                <div class="resumen-pago">
-                    <div class="fila-resumen">
-                        <span>Subtotal:</span>
-                        <span>$<span id="subtotal">0.00</span></span>
-                    </div>
-                    <div class="fila-resumen descuento-texto">
-                        <span>Descuento por cantidad:</span>
-                        <span>-$<span id="descuento">0.00</span></span>
-                    </div>
-                    <div class="fila-resumen total-final">
-                        <span>Total a pagar:</span>
-                        <span>$<span id="total">0.00</span></span>
-                    </div>
-                </div>
+inputBuscador.addEventListener("focus", () => {
+    inputBuscador.classList.add("enfocado");
+    ayudaBuscador.classList.remove("oculto");
+});
 
-                <div class="carrito-acciones">
-                    <button id="btn-vaciar" class="btn-peligro">Vaciar Carrito</button>
-                    <button id="btn-comprar" class="btn-exito">Finalizar Compra</button>
-                </div>
-            </div>
-        </div>
-    </aside>
+inputBuscador.addEventListener("blur", () => {
+    inputBuscador.classList.remove("enfocado");
+    ayudaBuscador.classList.add("oculto");
+});
 
-    <script src="app.js"></script>
-</body>
-</html>
+inputBuscador.addEventListener("keyup", () => {
+    filtrarYRenderizar();
+});
+
+window.addEventListener("scroll", () => {
+    const scrollActual = window.scrollY;
+    const alturaTotal = document.documentElement.scrollHeight - window.innerHeight;
+    const porcentaje = alturaTotal > 0 ? (scrollActual / alturaTotal) * 100 : 0;
+    document.getElementById("barra-progreso").style.width = `${porcentaje}%`;
+});
+
+const intervalo = setInterval(() => {
+    if (segundosRestantes <= 0) {
+        clearInterval(intervalo);
+        document.getElementById("tiempo").textContent = "¡Expirado!";
+        return;
+    }
+    segundosRestantes--;
+    const min = String(Math.floor(segundosRestantes / 60)).padStart(2, "0");
+    const seg = String(segundosRestantes % 60).padStart(2, "0");
+    document.getElementById("tiempo").textContent = `${min}:${seg}`;
+}, 1000);
+
+const panelCarrito = document.getElementById("panel-carrito");
+const cajaCarrito = document.getElementById("caja-carrito");
+
+document.getElementById("btn-ver-carrito").addEventListener("click", () => {
+    panelCarrito.classList.remove("carrito-oculto");
+});
+
+document.getElementById("btn-cerrar-carrito").addEventListener("click", () => {
+    panelCarrito.classList.add("carrito-oculto");
+});
+
+panelCarrito.addEventListener("click", () => {
+    panelCarrito.classList.add("carrito-oculto");
+});
+
+cajaCarrito.addEventListener("click", (e) => {
+    e.stopPropagation();
+});
+
+document.querySelector(".carrito-acciones").addEventListener("click", (e) => {
+    switch (e.target.id) {
+        case "btn-vaciar":
+            carrito = [];
+            actualizarCarritoUI();
+            break;
+        case "btn-comprar":
+            if (carrito.length > 0) {
+                alert("¡Gracias por tu compra! Tu pedido ha sido procesado.");
+                carrito = [];
+                actualizarCarritoUI();
+                panelCarrito.classList.add("carrito-oculto");
+            } else {
+                alert("Tu carrito está vacío.");
+            }
+            break;
+    }
+});
