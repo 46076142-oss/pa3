@@ -11,12 +11,14 @@ const mapaDescuentos = new Map([
 class Producto {
     #precioBase;
 
-    constructor(id, nombre, precio, tipo, imagenUrl) {
+    constructor(id, nombre, precio, tipo, icono, colorFondo, etiquetaBanner) {
         this.id = id;
         this.nombre = nombre;
         this.#precioBase = precio;
         this.tipo = tipo;
-        this.imagenUrl = imagenUrl;
+        this.icono = icono;
+        this.colorFondo = colorFondo;
+        this.etiquetaBanner = etiquetaBanner;
     }
 
     get precio() {
@@ -33,8 +35,8 @@ class Producto {
 }
 
 class ProductoFisico extends Producto {
-    constructor(id, nombre, precio, costoEnvio, imagenUrl) {
-        super(id, nombre, precio, "Fisico", imagenUrl);
+    constructor(id, nombre, precio, costoEnvio, icono, colorFondo, etiquetaBanner) {
+        super(id, nombre, precio, "Fisico", icono, colorFondo, etiquetaBanner);
         this.costoEnvio = costoEnvio;
     }
 
@@ -48,8 +50,8 @@ class ProductoFisico extends Producto {
 }
 
 class ProductoDigital extends Producto {
-    constructor(id, nombre, precio, imagenUrl) {
-        super(id, nombre, precio, "Digital", imagenUrl);
+    constructor(id, nombre, precio, icono, colorFondo, etiquetaBanner) {
+        super(id, nombre, precio, "Digital", icono, colorFondo, etiquetaBanner);
     }
 
     calcularPrecioFinal() {
@@ -66,67 +68,15 @@ Producto.prototype.obtenerEtiqueta = function() {
     return this.tipo === "Fisico" ? "📦 Envío Físico" : "⚡ Descarga Digital";
 };
 
-// 3. ARRAYS Y OBJETOS (Con fotografías reales)
-// Función auxiliar para generar ilustraciones vectoriales limpias que siempre cargan
-const crearImagenSVG = (fondo1, fondo2, emoji, etiqueta) => {
-    const svg = `<svg xmlns="http://w3.org" width="600" height="400" viewBox="0 0 600 400">
-        <defs>
-            <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="${fondo1}"/>
-                <stop offset="100%" stop-color="${fondo2}"/>
-            </linearGradient>
-        </defs>
-        <rect width="600" height="400" fill="url(#g)"/>
-        <circle cx="300" cy="175" r="85" fill="rgba(255,255,255,0.18)"/>
-        <text x="300" y="205" font-size="95" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
-        <text x="300" y="325" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="rgba(255,255,255,0.85)" text-anchor="middle" letter-spacing="2">${etiqueta}</text>
-    </svg>`;
-    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-};
-
-// 3. ARRAYS Y OBJETOS (Con gráficos vectoriales de carga instantánea)
+// 3. ARRAYS Y OBJETOS
 const catalogoProductos = [
-    new ProductoFisico(
-        1,
-        "Laptop Gamer Pro 16\"",
-        1200,
-        25,
-        crearImagenSVG("#1e1b4b", "#4f46e5", "💻", "HARDWARE PRO")
-    ),
-    new ProductoDigital(
-        2,
-        "Suite Antivirus Total 2026",
-        50,
-        crearImagenSVG("#064e3b", "#10b981", "🛡️", "SEGURIDAD DIGITAL")
-    ),
-    new ProductoFisico(
-        3,
-        "Teclado Mecánico RGB",
-        85,
-        10,
-        crearImagenSVG("#311042", "#9333ea", "⌨️", "PERIFÉRICOS")
-    ),
-    new ProductoDigital(
-        4,
-        "Curso FullStack JavaScript",
-        60,
-        crearImagenSVG("#1e3a8a", "#0284c7", "🎓", "FORMACIÓN ONLINE")
-    ),
-    new ProductoFisico(
-        5,
-        "Audífonos Noise Cancelling",
-        150,
-        15,
-        crearImagenSVG("#0f172a", "#334155", "🎧", "AUDIO PREMIUM")
-    ),
-    new ProductoDigital(
-        6,
-        "Plantillas UI/UX Premium",
-        35,
-        crearImagenSVG("#701a75", "#db2777", "🎨", "DISEÑO WEB")
-    )
+    new ProductoFisico(1, "Laptop Gamer Pro 16", 1200, 25, "💻", "linear-gradient(135deg, #1e1b4b, #4f46e5)", "HARDWARE PRO"),
+    new ProductoDigital(2, "Suite Antivirus Total 2026", 50, "🛡️", "linear-gradient(135deg, #064e3b, #10b981)", "SEGURIDAD DIGITAL"),
+    new ProductoFisico(3, "Teclado Mecanico RGB", 85, 10, "⌨️", "linear-gradient(135deg, #311042, #9333ea)", "PERIFERICOS"),
+    new ProductoDigital(4, "Curso FullStack JavaScript", 60, "🎓", "linear-gradient(135deg, #1e3a8a, #0284c7)", "FORMACION ONLINE"),
+    new ProductoFisico(5, "Audifonos Noise Cancelling", 150, 15, "🎧", "linear-gradient(135deg, #0f172a, #334155)", "AUDIO PREMIUM"),
+    new ProductoDigital(6, "Plantillas UI/UX Premium", 35, "🎨", "linear-gradient(135deg, #701a75, #db2777)", "DISENO WEB")
 ];
-
 
 let carrito = [];
 
@@ -171,8 +121,9 @@ function renderizarCatalogo(lista) {
         const card = document.createElement("article");
         card.className = "tarjeta";
         card.innerHTML = `
-            <div class="tarjeta-img-wrapper">
-                <img src="${prod.imagenUrl}" alt="${prod.nombre}" loading="lazy">
+            <div class="tarjeta-banner" style="background: ${prod.colorFondo};">
+                <span class="banner-icono">${prod.icono}</span>
+                <span class="banner-sub">${prod.etiquetaBanner}</span>
             </div>
             <div class="tarjeta-body">
                 <div>
@@ -221,12 +172,9 @@ function actualizarCarritoUI() {
 
         const li = document.createElement("li");
         li.innerHTML = `
-            <div class="item-info-mini">
-                <img src="${item.producto.imagenUrl}" alt="${item.producto.nombre}">
-                <div>
-                    <strong>${item.producto.nombre}</strong>
-                    <br><small>Cant: ${item.cantidad} • Orden #${item.transaccion}</small>
-                </div>
+            <div>
+                <strong>${item.producto.icono} ${item.producto.nombre}</strong>
+                <br><small>Cant: ${item.cantidad} • Orden #${item.transaccion}</small>
             </div>
             <strong>$${costoItem.toFixed(2)}</strong>
         `;
@@ -247,8 +195,9 @@ function actualizarCarritoUI() {
 document.addEventListener("DOMContentLoaded", () => {
     renderizarCatalogo(catalogoProductos);
 });
+// Ejecución inmediata de respaldo
+renderizarCatalogo(catalogoProductos);
 
-// Delegación de eventos en botones de categoría
 document.getElementById("filtros-categoria").addEventListener("click", (e) => {
     if (e.target.classList.contains("btn-filtro")) {
         document.querySelectorAll(".btn-filtro").forEach(btn => btn.classList.remove("activo"));
