@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaTech | Tu Tienda de Tecnología</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Barra superior de progreso (Evento Scroll) -->
+    <div id="barra-progreso"></div>
+
+    <!-- Barra de anuncio con Temporizador -->
+    <div class="top-banner">
+        <span>⚡ ¡OFERTA RELÁMPAGO! Envío con descuento por tiempo limitado:</span>
+        <strong id="tiempo" class="badge-tiempo">05:00</strong>
+    </div>
+
+    <!-- Navegación Principal -->
+    <header class="navbar">
+        <div class="nav-contenedor">
+            <a href="#" class="logo">Nova<span>Tech</span> 🚀</a>
+
+            <!-- Buscador (Eventos Focus, Blur y Keyup) -->
+            <div class="buscador-contenedor">
+                <span class="icono-buscar">🔍</span>
+                <input type="text" id="buscador" placeholder="Buscar laptops, cursos, accesorios...">
+                <div id="ayuda-buscador" class="tooltip-ayuda oculto">
+                    💡 Escribe el nombre de un producto para filtrar al instante
+                </div>
+            </div>
+
+            <button id="btn-ver-carrito" class="btn-carrito">
+                <span>🛒 Carrito</span>
+                <span id="contador-carrito" class="badge-contador">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sección Hero -->
+    <section class="hero">
+        <div class="hero-contenido">
+            <span class="hero-tag">Nueva Colección 2026</span>
+            <h1>Equipa tu mundo digital al mejor precio</h1>
+            <p>Encuentra hardware de alto rendimiento y software especializado con descuentos automáticos por volumen.</p>
+            <a href="#catalogo-seccion" class="btn-primario">Explorar Catálogo ↓</a>
+        </div>
+    </section>
+
+    <!-- Sección Principal de Productos -->
+    <main id="catalogo-seccion" class="contenedor-principal">
+        <div class="seccion-header-flex">
+            <div>
+                <h2>Nuestros Productos Destacados</h2>
+                <p class="subtitulo">Los productos digitales tienen 15% de descuento directo aplicado.</p>
+            </div>
+
+            <!-- Botones de Filtro por Categoría -->
+            <div class="filtros-categoria" id="filtros-categoria">
+                <button class="btn-filtro activo" data-categoria="Todos">Todos</button>
+                <button class="btn-filtro" data-categoria="Fisico">📦 Físicos</button>
+                <button class="btn-filtro" data-categoria="Digital">⚡ Digitales</button>
+            </div>
+        </div>
+
+        <!-- Grid donde JS inyecta las tarjetas -->
+        <section id="catalogo" class="grid-productos"></section>
+    </main>
+
+    <!-- Pie de Página -->
+    <footer class="footer">
+        <p>© 2026 NovaTech Store — Proyecto Académico de Desarrollo Web con JavaScript</p>
+    </footer>
+
+    <!-- Panel Lateral del Carrito (Propagación de Eventos) -->
+    <aside id="panel-carrito" class="carrito-overlay carrito-oculto">
+        <div class="carrito-drawer" id="caja-carrito">
+            <div class="carrito-header">
+                <h2>Tu Carrito de Compras</h2>
+                <button id="btn-cerrar-carrito" class="btn-cerrar" title="Cerrar">✕</button>
+            </div>
+
+            <ul id="lista-carrito" class="lista-items"></ul>
+
+            <div class="carrito-footer">
+                <div class="resumen-pago">
+                    <div class="fila-resumen">
+                        <span>Subtotal:</span>
+                        <span>$<span id="subtotal">0.00</span></span>
+                    </div>
+                    <div class="fila-resumen descuento-texto">
+                        <span>Descuento por cantidad:</span>
+                        <span>-$<span id="descuento">0.00</span></span>
+                    </div>
+                    <div class="fila-resumen total-final">
+                        <span>Total a pagar:</span>
+                        <span>$<span id="total">0.00</span></span>
+                    </div>
+                </div>
+
+                <div class="carrito-acciones">
+                    <button id="btn-vaciar" class="btn-peligro">Vaciar Carrito</button>
+                    <button id="btn-comprar" class="btn-exito">Finalizar Compra</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <script src="app.js"></script>
+</body>
+</html>
